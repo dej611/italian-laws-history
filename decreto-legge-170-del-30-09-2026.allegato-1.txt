@@ -1,91 +1,442 @@
-Allegato 1 
- 
-
- (articolo 9, comma 2) 
+((Allegato 01 (articolo 9, comma 1) 
  
 
  
  
+ 
 
- Denominazioni dei licei tecnologici e professionali 
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ "Tabella 1 
+ 
+
+ 
+ MONTE ORE AREA DI ISTRUZIONE GENERALE NAZIONALE 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
  
 
  
  
 
- &laquo;LICEI TECNOLOGICI&raquo; 
+ 
+ ======================================================================
  
 
- Settore economico 
+ 
+ | Quota del | Ambiti | Monte ore d'ambito |
  
 
- 1) Liceo tecnologico per l'amministrazione, la finanza e il marketing 
+ 
+ | curricolo | +----------+----------+-------+
  
 
- 2) Liceo tecnologico per il turismo 
+ 
+ | | |1° biennio|2° biennio|5° anno|
  
 
- Settore tecnologico-ambientale 
+ 
+ +-------------+------------------------+----------+----------+-------+
  
 
- 3) Liceo tecnologico per l'agraria, l'agroalimentare e l'agroindustria 
+ 
+ |Area di |Linguistico | 462| 462| 198|
  
 
- 4) Liceo tecnologico per la chimica 
+ 
+ +-------------+------------------------+----------+------------------+
  
 
- 5) Liceo tecnologico per le costruzioni, l'ambiente e il territorio 
+ 
+ |generale |Matematico | 264| 198| 99|
  
 
- 6) Liceo tecnologico per l'elettronica e l'elettrotecnica 
+ 
+ |nazionale |------------------------+----------+----------+-------+
  
 
- 7) Liceo tecnologico per la grafica e la comunicazione 
+ 
+ | |Storico-geografico | 165| 132| 66|
  
 
- 8) Liceo tecnologico per l'informatica e le telecomunicazioni 
+ 
+ | |------------------------+----------+----------+-------+
  
 
- 9) Liceo tecnologico per la meccanica, la meccatronica e l'energia 
+ 
+ | |Giuridico-economico | 132| | |
  
 
- 10) Liceo tecnologico per il sistema moda 
+ 
+ | |------------------------+----------+----------+-------+
  
 
- 11) Liceo tecnologico per i trasporti e la logistica 
+ 
+ | |Scienze motorie | 132| 132| 66|
  
 
- &laquo;LICEI PROFESSIONALI&raquo; 
+ 
+ | |------------------------+----------+----------+-------+
  
 
- 1) Liceo professionale per l'agricoltura, lo sviluppo rurale, la valorizzazione dei prodotti del territorio e la gestione delle risorse forestali e montane 
+ 
+ | |RC o attività | | | |
  
 
- 2) Liceo professionale per la pesca commerciale e le produzioni ittiche 
+ 
+ | |alternative | 66| 66| 33|
  
 
- 3) Liceo professionale per l'industria e l'artigianato per il Made in Italy 
+ 
+ +-------------+------------------------+----------+----------+-------+
  
 
- 4) Liceo professionale per la manutenzione e l'assistenza tecnica 
+ 
+ |Totale Area | | | | |
  
 
- 5) Liceo professionale per la gestione delle acque e il risanamento ambientale 
+ 
+ |istruzione | | | | |
  
 
- 6) Liceo professionale per i servizi commerciali 
+ 
+ |generale | | | | |
  
 
- 7) Liceo professionale per l'enogastronomia e l'ospitalità alberghiera 
+ 
+ |nazionale | | 1221| 990| 462|
  
 
- 8) Liceo professionale per i servizi culturali e dello spettacolo 
+ 
+ +-------------+------------------------+----------+----------+-------+
  
 
- 9) Liceo professionale per i servizi per la sanità e l'assistenza sociale; 
+ 
+ 
  
 
- 10) Liceo professionale per le arti ausiliarie delle professioni sanitarie: odontotecnico 
+ 
+ 
  
 
- 11) Liceo professionale per le arti ausiliarie delle professioni sanitarie: ottico
+ 
+ "; 
+ 
+
+ 
+ 
+ 
+
+ 
+ "TABELLA 2 
+ 
+
+ 
+ MONTE ORE AREA DI INDIRIZZO FLESSIBILE SETTORE ECONOMICO 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+
+ 
+ =====================================================================
+ 
+
+ 
+ | Quota del | | Monte ore |
+ 
+
+ 
+ | curricolo | Ambiti | d'ambito |
+ 
+
+ 
+ +================+======================+===========+=========+=====+
+ 
+
+ 
+ | | | |2° |5° |
+ 
+
+ 
+ | | |1° biennio |biennio |anno |
+ 
+
+ 
+ | | +-----------+---------+-----+
+ 
+
+ 
+ | |Scienze sperimentali |264 | | |
+ 
+
+ 
+ |Area di +----------------------+-----------+---------+-----+
+ 
+
+ 
+ |indirizzo |Elementi di base | | | |
+ 
+
+ 
+ |flessibile |dell'indirizzo |627 | | |
+ 
+
+ 
+ | +----------------------+-----------+---------+-----+
+ 
+
+ 
+ | |Elementi | | | |
+ 
+
+ 
+ | |caratterizzanti | | | |
+ 
+
+ 
+ | |l'indirizzo | |990 |429 |
+ 
+
+ 
+ + +----------------------+-----------+---------+-----+
+ 
+
+ 
+ | |Quota del curricolo a | | | |
+ 
+
+ 
+ | |disposizione della | | | |
+ 
+
+ 
+ | |scuola |// |132 |99 |
+ 
+
+ 
+ +----------------+----------------------+-----------+---------+-----+
+ 
+
+ 
+ |di cui in | | | |
+ 
+
+ 
+ |compresenza | |132 |99 |
+ 
+
+ 
+ +---------------------------------------+-----------+---------+-----+
+ 
+
+ 
+ |Totale Area di | | | |
+ 
+
+ 
+ |indirizzo | | | |
+ 
+
+ 
+ |flessibile |891 |1122 |528 |
+ 
+
+ 
+ +---------------------------------------+-----------+---------+-----+
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ "; 
+ 
+
+ 
+ 
+ 
+
+ 
+ "TABELLA 3 
+ 
+
+ 
+ MONTE ORE AREA DI INDIRIZZO FLESSIBILE SETTORE TECNOLOGICO AMBIENTALE 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+
+ 
+ =====================================================================
+ 
+
+ 
+ | Quota del | | Monte ore |
+ 
+
+ 
+ | curricolo | Ambiti | d'ambito |
+ 
+
+ 
+ +================+======================+===========+=========+=====+
+ 
+
+ 
+ | | | |2° |5° |
+ 
+
+ 
+ | | |1° biennio |biennio |anno |
+ 
+
+ 
+ | +----------------------+-----------+---------+-----+
+ 
+
+ 
+ | Area di | | | | |
+ 
+
+ 
+ | indirizzo | | | | |
+ 
+
+ 
+ | flessibile |Scienze sperimentali |429 | | |
+ 
+
+ 
+ | +----------------------+-----------+ | |
+ 
+
+ 
+ | |Tecnologie di base |198 | | |
+ 
+
+ 
+ | +----------------------+-----------+ | |
+ 
+
+ 
+ | |Elementi di base | | | |
+ 
+
+ 
+ | |dell'indirizzo |264 | | |
+ 
+
+ 
+ | +----------------------+-----------+---------+-----+
+ 
+
+ 
+ | |Elementi | | | |
+ 
+
+ 
+ | |caratterizzanti | | | |
+ 
+
+ 
+ | |l'indirizzo | |990 |429 |
+ 
+
+ 
+ +----------------+----------------------+-----------+---------+-----+
+ 
+
+ 
+ | |Quota del curricolo a | | | |
+ 
+
+ 
+ | |disposizione della | | | |
+ 
+
+ 
+ | |scuola |// |132 |99 |
+ 
+
+ 
+ +----------------+----------------------+-----------+---------+-----+
+ 
+
+ 
+ |di cui in | | | |
+ 
+
+ 
+ compresenza |330 |561 |297 |
+ 
+
+ 
+ +---------------------------------------+-----------+---------+-----+
+ 
+
+ 
+ |Totale Area di | | | |
+ 
+
+ 
+ |indirizzo | | | |
+ 
+
+ 
+ |flessibile |891 |1122 |528 |
+ 
+
+ 
+ +---------------------------------------+-----------+---------+-----+"))
