@@ -87,18 +87,11 @@ IL PRESIDENTE DELLA REPUBBLICA
  
 
  
- 
- ((
- 
-
- 
- 1-bis. Le forme pensionistiche complementari di cui al presente decreto limitano le proprie attività alla previdenza complementare e a quelle ad essa collegate.
+ 1-bis. Le forme pensionistiche complementari di cui al presente decreto limitano le proprie attività alla previdenza complementare e a quelle ad essa collegate. 
  
 
  
- ))
  
-
  
 
  
@@ -143,31 +136,19 @@ IL PRESIDENTE DELLA REPUBBLICA
  c-bis) "SEVIF": il Sistema europeo di vigilanza finanziaria composto dalle seguenti parti: 
  
 
- 1) "AEAP" 
- ((o "EIOPA"))
-
- : Autorità europea delle assicurazioni e delle pensioni aziendali e professionali, istituita con regolamento (UE) n. 1094/2010; 
+ 1) "AEAP" o "EIOPA": Autorità europea delle assicurazioni e delle pensioni aziendali e professionali, istituita con regolamento (UE) n. 1094/2010; 
  
 
- 2) "ABE" 
- ((o "EBA"))
-
- : Autorità bancaria europea, istituita con regolamento (UE) n. 1093/2010; 
+ 2) "ABE" o "EBA": Autorità bancaria europea, istituita con regolamento (UE) n. 1093/2010; 
  
 
- 3) "AESFEM" 
- ((o "ESMA"))
-
- : Autorità europea degli strumenti finanziari e dei mercati, istituita con regolamento (UE) n. 1095/2010; 
+ 3) "AESFEM" o "ESMA": Autorità europea degli strumenti finanziari e dei mercati, istituita con regolamento (UE) n. 1095/2010; 
  
 
  4) "Comitato congiunto": il Comitato congiunto delle Autorità europee di vigilanza, previsto dall'articolo 54 del regolamento (UE) n. 1093/2010, del regolamento (UE) n. 1094/2010, del regolamento (UE) n. 1095/2010; 
  
 
- 5) "CERS" 
- ((o "ESRB"))
-
- : Comitato europeo per il rischio sistemico, istituito dal regolamento (UE) n. 1092/2010; 
+ 5) "CERS" o "ESRB": Comitato europeo per il rischio sistemico, istituito dal regolamento (UE) n. 1092/2010; 
  
 
  6) "Autorità di vigilanza degli Stati membri": le autorità competenti o di vigilanza degli Stati membri specificate negli atti dell'Unione di cui all'articolo 1, paragrafo 2, del regolamento (UE) n. 1093/2010, del regolamento (UE) n. 1094/2010 e del regolamento (UE) n. 1095/2010; 
@@ -175,9 +156,6 @@ IL PRESIDENTE DELLA REPUBBLICA
 
  
  
-
- 
- ((
 
  
  c-ter) "aderenti" o "iscritti": le persone, diverse dai beneficiari, che hanno aderito a una forma pensionistica complementare; 
@@ -263,10 +241,11 @@ IL PRESIDENTE DELLA REPUBBLICA
  
  
 
- c-quinquiesdecies) "supporto durevole": uno strumento che permetta ai potenziali aderenti, aderenti o beneficiari di conservare le informazioni a loro fornite in modo che possano essere accessibili per la futura consultazione e per un periodo di tempo adeguato ai fini cui sono destinate le informazioni, e che consenta la riproduzione senza modifiche delle informazioni conservate;
+ 
+ c-quinquiesdecies) "supporto durevole": uno strumento che permetta ai potenziali aderenti, aderenti o beneficiari di conservare le informazioni a loro fornite in modo che possano essere accessibili per la futura consultazione e per un periodo di tempo adeguato ai fini cui sono destinate le informazioni, e che consenta la riproduzione senza modifiche delle informazioni conservate; 
+ 
 
- ))
-
+ 
  
 
  
@@ -277,10 +256,15 @@ IL PRESIDENTE DELLA REPUBBLICA
  
 
  
- e) "TUIR": il testo unico delle imposte sui redditi approvato con decreto del Presidente della Repubblica 22 dicembre 1986, n. 917. 
+ e) "TUIR": il testo unico delle imposte sui redditi approvato con decreto del Presidente della Repubblica 22 dicembre 1986, n. 917 
+ ((;))
+
  
 
  
+ e-bis) 
+ ((&laquo;ESAP&raquo;: il punto di accesso unico europeo che fornisce un accesso elettronico centralizzato alle informazioni accessibili al pubblico pertinenti per i servizi finanziari, i mercati dei capitali e la sostenibilità, con le caratteristiche previste dal regolamento (UE) 2023/2859 del Parlamento europeo e del Consiglio, del 13 dicembre 2023.))
+
  
 
  
