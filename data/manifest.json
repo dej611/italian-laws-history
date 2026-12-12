@@ -1,0 +1,11 @@
+{
+  "asOf": "2026-12-01",
+  "generatedAt": "2026-12-12T04:58:42.495Z",
+  "artifacts": [
+    "data.json",
+    "graph.json",
+    "acts.json",
+    "blame/",
+    "rag/index.json"
+  ]
+}
