@@ -92,7 +92,7 @@ def build_urns(files: list[str]) -> dict[str, bool]:
     for name in files:
         if ".allegato-" not in name or not name.endswith(".txt"):
             continue
-        m = STEM_RE.match(name)
+        m = STEM_RE.match(Path(name).name)
         if not m:
             unmatched += 1
             continue

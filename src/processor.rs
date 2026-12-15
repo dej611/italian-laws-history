@@ -18,7 +18,7 @@ use crate::api::detail::{
 use crate::api::search::fetch_updated_acts;
 use crate::api::text::{
     atto_file_name, build_file_name, extract_urns, html_to_plain_text, is_dll_cohort_date,
-    is_well_formed_urn, resolve_branchable_type, urn_date,
+    is_well_formed_urn, resolve_branchable_type, shard_path, urn_date,
 };
 use crate::checkpoint::save_checkpoint_atomic;
 use crate::git::{branch_name_for, is_origin_push_failure, GitHelpers};
@@ -36,6 +36,18 @@ use crate::types::{
 const SECS_PER_DAY: i64 = 24 * 60 * 60;
 const ETA_MONTH_WINDOW: usize = 6;
 const RATE_WINDOW_MS: u128 = 5 * 60 * 1000; // 5 minutes
+
+/// Write `basename` under its shard directory. Returns the relative path
+/// that git should stage. The commit index still records `basename`.
+async fn write_law_file(output_repo: &str, basename: &str, bytes: &[u8]) -> std::io::Result<String> {
+    let rel = shard_path(basename);
+    let path = PathBuf::from(output_repo).join(&rel);
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent).await?;
+    }
+    fs::write(&path, bytes).await?;
+    Ok(rel)
+}
 
 #[derive(Clone)]
 pub struct ProcessorDeps {
@@ -291,12 +303,12 @@ async fn write_allegato_text_files(
             continue;
         }
         let name = allegato_sibling_name(safe_file_name, a.index, "txt");
-        let path = PathBuf::from(&deps.config.output_repo).join(&name);
-        if let Err(err) = fs::write(&path, &a.plain).await {
-            deps.logger.log(&format!("Errore scrittura {name}: {err}"));
-            continue;
+        match write_law_file(&deps.config.output_repo, &name, a.plain.as_bytes()).await {
+            Ok(rel) => written.push(rel),
+            Err(err) => {
+                deps.logger.log(&format!("Errore scrittura {name}: {err}"));
+            }
         }
-        written.push(name);
     }
     written
 }
@@ -330,17 +342,19 @@ async fn write_relationship_files(
         };
         let refs_name = allegato_sibling_name(safe_file_name, a.index, "refs");
         let refs_body = format_allegato_refs(&parsed);
-        let refs_path = PathBuf::from(&deps.config.output_repo).join(&refs_name);
-        if let Err(err) = fs::write(&refs_path, &refs_body).await {
-            logger.log(&format!("Errore scrittura {refs_name}: {err}"));
-        } else {
-            written.push(refs_name);
-            logger.log(&format!(
-                "{act_id} allegato-{}: {} righe elenco (role={})",
-                a.index,
-                parsed.rows.len(),
-                parsed.role.as_str()
-            ));
+        match write_law_file(&deps.config.output_repo, &refs_name, refs_body.as_bytes()).await {
+            Ok(rel) => {
+                written.push(rel);
+                logger.log(&format!(
+                    "{act_id} allegato-{}: {} righe elenco (role={})",
+                    a.index,
+                    parsed.rows.len(),
+                    parsed.role.as_str()
+                ));
+            }
+            Err(err) => {
+                logger.log(&format!("Errore scrittura {refs_name}: {err}"));
+            }
         }
         elenco_extra.extend(elenco_urns(&parsed));
     }
@@ -425,13 +439,15 @@ async fn write_relationship_files(
             continue;
         }
         let ref_file_name = atto_file_name(&ref_atto, &urn);
-        let ref_file_path: PathBuf = PathBuf::from(&deps.config.output_repo).join(&ref_file_name);
-        if let Err(err) = fs::write(&ref_file_path, &plain).await {
-            logger.log(&format!("Errore scrittura {ref_file_name}: {err}"));
-            continue;
+        match write_law_file(&deps.config.output_repo, &ref_file_name, plain.as_bytes()).await {
+            Ok(rel) => {
+                written.push(rel);
+                logger.log(&format!("Wrote ref {ref_file_name}"));
+            }
+            Err(err) => {
+                logger.log(&format!("Errore scrittura {ref_file_name}: {err}"));
+            }
         }
-        written.push(ref_file_name.clone());
-        logger.log(&format!("Wrote ref {ref_file_name}"));
     }
 
     // Sequential: explicit modifier sidecars (typically 0–1 entries).
@@ -442,13 +458,16 @@ async fn write_relationship_files(
             .collect();
         for mod_codice in modifiers {
             let rel_file_name = format!("{safe_file_name}.modifiedby");
-            let rel_path: PathBuf = PathBuf::from(&deps.config.output_repo).join(&rel_file_name);
-            if let Err(err) = fs::write(&rel_path, mod_codice).await {
-                logger.log(&format!("Errore scrittura {rel_file_name}: {err}"));
-                continue;
+            match write_law_file(&deps.config.output_repo, &rel_file_name, mod_codice.as_bytes()).await
+            {
+                Ok(rel) => {
+                    written.push(rel);
+                    logger.log(&format!("Wrote relazione {act_id} ← {mod_codice}"));
+                }
+                Err(err) => {
+                    logger.log(&format!("Errore scrittura {rel_file_name}: {err}"));
+                }
             }
-            written.push(rel_file_name.clone());
-            logger.log(&format!("Wrote relazione {act_id} ← {mod_codice}"));
         }
     }
 
@@ -1137,19 +1156,19 @@ pub async fn reconcile_pending_acts(
 
                     deps.git.checkout_branch(&act.branch_name).await?;
                     let marker_name = marker_file_name(&codice, act.short);
-                    let marker_path: PathBuf =
-                        PathBuf::from(&deps.config.output_repo).join(&marker_name);
-                    fs::write(
-                        &marker_path,
-                        format!(
-                            "{} {codice} decaduto per mancata conversione.\n",
-                            act.short.pretty()
-                        ),
+                    let marker_body = format!(
+                        "{} {codice} decaduto per mancata conversione.\n",
+                        act.short.pretty()
+                    );
+                    let marker_rel = write_law_file(
+                        &deps.config.output_repo,
+                        &marker_name,
+                        marker_body.as_bytes(),
                     )
                     .await?;
                     deps.git
                         .commit_local(
-                            &marker_name,
+                            &marker_rel,
                             &format!("Marcatore: {tag} {codice} non convertito"),
                             &decaduto_merge_date,
                         )
@@ -1395,7 +1414,6 @@ async fn commit_one_act(
                 act.anno_provvedimento.as_deref(),
                 &act.codice_redazionale,
             );
-            let file_path: PathBuf = PathBuf::from(&deps.config.output_repo).join(&safe_file_name);
             let label = act.denominazione_atto.as_deref().unwrap_or("atto");
             let commit_msg = format!(
                 "GU {} - {} - {label} {}",
@@ -1439,7 +1457,9 @@ async fn commit_one_act(
                     deps.git.checkout_branch(&branch).await?;
                 }
 
-                fs::write(&file_path, plain).await?;
+                let main_rel =
+                    write_law_file(&deps.config.output_repo, &safe_file_name, plain.as_bytes())
+                        .await?;
                 let allegato_files =
                     write_allegato_text_files(&safe_file_name, &full.allegati, deps).await;
 
@@ -1457,11 +1477,12 @@ async fn commit_one_act(
                 .await;
                 ref_count = branch_ref_files.len() as u32;
 
-                let mut files: Vec<&str> = vec![safe_file_name.as_str()];
-                files.extend(allegato_files.iter().map(String::as_str));
-                files.extend(branch_ref_files.iter().map(String::as_str));
+                let mut files: Vec<String> = vec![main_rel];
+                files.extend(allegato_files);
+                files.extend(branch_ref_files);
+                let file_refs: Vec<&str> = files.iter().map(String::as_str).collect();
                 deps.git
-                    .commit_local_multi(&files, &commit_msg, &commit_date)
+                    .commit_local_multi(&file_refs, &commit_msg, &commit_date)
                     .await?;
                 let tag = branchable.short.upper();
                 deps.logger.log(&format!(
@@ -1489,7 +1510,9 @@ async fn commit_one_act(
 
                 deps.git.checkout().await?;
             } else {
-                fs::write(&file_path, plain).await?;
+                let main_rel =
+                    write_law_file(&deps.config.output_repo, &safe_file_name, plain.as_bytes())
+                        .await?;
                 let allegato_files =
                     write_allegato_text_files(&safe_file_name, &full.allegati, deps).await;
                 let ref_files = write_relationship_files(
@@ -1505,11 +1528,12 @@ async fn commit_one_act(
                 )
                 .await;
                 ref_count = ref_files.len() as u32;
-                let mut files: Vec<&str> = vec![safe_file_name.as_str()];
-                files.extend(allegato_files.iter().map(String::as_str));
-                files.extend(ref_files.iter().map(String::as_str));
+                let mut files: Vec<String> = vec![main_rel];
+                files.extend(allegato_files);
+                files.extend(ref_files);
+                let file_refs: Vec<&str> = files.iter().map(String::as_str).collect();
                 deps.git
-                    .commit_local_multi(&files, &commit_msg, &commit_date)
+                    .commit_local_multi(&file_refs, &commit_msg, &commit_date)
                     .await?;
                 deps.logger.log(&format!(
                     "Committed {} (+ {} refs)",
@@ -1719,7 +1743,12 @@ async fn commit_modification(
         act.anno_provvedimento.as_deref(),
         &act.codice_redazionale,
     );
-    let file_path = PathBuf::from(&deps.config.output_repo).join(&safe_file_name);
+    let main_rel = write_law_file(
+        &deps.config.output_repo,
+        &safe_file_name,
+        full.body_plain.as_bytes(),
+    )
+    .await?;
     let label = act.denominazione_atto.as_deref().unwrap_or("atto");
     let commit_date = iso_to_date(mod_date);
     let commit_msg = format!(
@@ -1727,7 +1756,6 @@ async fn commit_modification(
         act.codice_redazionale
     );
 
-    fs::write(&file_path, &full.body_plain).await?;
     let allegato_files = write_allegato_text_files(&safe_file_name, &full.allegati, deps).await;
     let combined = full.combined_raw();
 
@@ -1743,11 +1771,12 @@ async fn commit_modification(
         sem,
     )
     .await;
-    let mut files: Vec<&str> = vec![safe_file_name.as_str()];
-    files.extend(allegato_files.iter().map(String::as_str));
-    files.extend(ref_files.iter().map(String::as_str));
+    let mut files: Vec<String> = vec![main_rel];
+    files.extend(allegato_files);
+    files.extend(ref_files);
+    let file_refs: Vec<&str> = files.iter().map(String::as_str).collect();
     deps.git
-        .commit_local_multi(&files, &commit_msg, &commit_date)
+        .commit_local_multi(&file_refs, &commit_msg, &commit_date)
         .await?;
     deps.logger.log(&format!(
         "Committed modifica {} @ {commit_date} (+ {} refs)",

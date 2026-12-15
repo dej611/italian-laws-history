@@ -277,6 +277,59 @@ fn pad2(s: &str) -> String {
     }
 }
 
+/// Hard stop for one history directory. Wider trees are what made GitHub
+/// maintenance fail on the flat layout.
+pub const HISTORY_DIR_CAP: usize = 5_000;
+
+const HISTORY_ROOT_FILES: &[&str] = &[".gitignore", "commit-index.tsv", "NOTICE"];
+
+/// Directory for a history basename. Enactment dates stay in `by-date/YYYY/MM`.
+/// Everything else (`.decaduto` markers, odd names) goes to `by-code/XX`.
+/// Root metadata stays at the root. The basename itself is unchanged, so a
+/// later rewrite of this file by another act stays in the same directory.
+///
+/// `scripts/rewrite_history_shards.py` and the OpenNorme builders duplicate
+/// this rule. Keep them in step.
+pub fn shard_path(basename: &str) -> String {
+    if HISTORY_ROOT_FILES.contains(&basename) {
+        return basename.to_string();
+    }
+    let stem = basename.split('.').next().unwrap_or(basename);
+    if let Some((year, month)) = enactment_year_month(stem) {
+        return format!("by-date/{year}/{month}/{basename}");
+    }
+    let prefix: String = basename.chars().take(2).collect();
+    let prefix = if prefix.is_empty() {
+        "_".to_string()
+    } else {
+        prefix
+    };
+    format!("by-code/{prefix}/{basename}")
+}
+
+/// `...-del-DD-MM-YYYY` at the end of the stem, with a 4-digit year.
+fn enactment_year_month(stem: &str) -> Option<(&str, &str)> {
+    let tail = stem.rsplit_once("-del-")?.1;
+    let mut parts = tail.split('-');
+    let day = parts.next()?;
+    let month = parts.next()?;
+    let year = parts.next()?;
+    if parts.next().is_some() {
+        return None;
+    }
+    if day.len() == 2
+        && month.len() == 2
+        && year.len() == 4
+        && day.bytes().all(|b| b.is_ascii_digit())
+        && month.bytes().all(|b| b.is_ascii_digit())
+        && year.bytes().all(|b| b.is_ascii_digit())
+    {
+        Some((year, month))
+    } else {
+        None
+    }
+}
+
 /// `{denomination}-{number}-del-{DD}-{MM}-{YYYY}.txt`, with an ID-derived fallback.
 pub fn build_file_name(
     denomination: Option<&str>,
@@ -671,6 +724,28 @@ mod tests {
             build_act_urn(&act),
             Some("urn:nir:stato:legge:2020-01-05;123".to_string())
         );
+    }
+
+    #[test]
+    fn shard_path_uses_enactment_date_and_keeps_basename() {
+        assert_eq!(
+            shard_path("legge-1593-del-11-04-1935.txt"),
+            "by-date/1935/04/legge-1593-del-11-04-1935.txt"
+        );
+        assert_eq!(
+            shard_path("legge-1593-del-11-04-1935.allegato-1.txt"),
+            "by-date/1935/04/legge-1593-del-11-04-1935.allegato-1.txt"
+        );
+        assert_eq!(
+            shard_path("decreto-legislativo-10-del-19-01-2026.txt.modifiedby"),
+            "by-date/2026/01/decreto-legislativo-10-del-19-01-2026.txt.modifiedby"
+        );
+        assert_eq!(
+            shard_path("000G0058.decaduto"),
+            "by-code/00/000G0058.decaduto"
+        );
+        assert_eq!(shard_path("commit-index.tsv"), "commit-index.tsv");
+        assert_eq!(shard_path("costituzione-0-del-00-00-0.txt"), "by-code/co/costituzione-0-del-00-00-0.txt");
     }
 
     #[test]

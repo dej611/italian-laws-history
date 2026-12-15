@@ -4,13 +4,17 @@ use std::process::Stdio;
 use std::sync::Arc;
 
 use anyhow::{anyhow, Context, Result};
-use chrono::{DateTime, NaiveDate, Utc};
+use chrono::Utc;
 use tokio::process::Command;
 
 use crate::types::{BranchableShort, Config};
 
 /// The data branch the scraper writes law content to.
 pub const HISTORY_BRANCH: &str = "history";
+
+/// One history directory must stay at or under this many entries.
+/// Wider trees are what made repository maintenance fail.
+const HISTORY_DIR_CAP: usize = 5_000;
 
 /// The source-code branch. Exit / Ctrl-C restores this checkout.
 pub const MAIN_BRANCH: &str = "main";
@@ -21,9 +25,17 @@ pub const MAIN_BRANCH: &str = "main";
 pub const COMMIT_INDEX: &str = "commit-index.tsv";
 
 /// One index row. Tabs and newlines in the subject become spaces.
+fn file_basename(file: &str) -> &str {
+    match file.rsplit_once('/') {
+        Some((_, name)) => name,
+        None => file,
+    }
+}
+
 fn commit_index_line(message: &str, files: &[&str]) -> String {
+    let basenames: Vec<&str> = files.iter().copied().map(file_basename).collect();
     let subject = message.replace(['\t', '\n', '\r'], " ");
-    match naming_slug(&subject, files) {
+    match naming_slug(&subject, &basenames) {
         Some(slug) => format!("{subject}\t{slug}\n"),
         None => format!("{subject}\n"),
     }
@@ -305,7 +317,7 @@ impl GitHelpers {
                 .filter(|file| file.ends_with(".txt") && !file.contains(".allegato-"))
                 .collect();
             if txts.len() == 1 {
-                extra = attach_net_slug(&extra, txts[0]);
+                extra = attach_net_slug(&extra, file_basename(txts[0]));
             }
         }
         append_index(self.cwd(), &extra)?;
@@ -431,6 +443,7 @@ impl GitHelpers {
         if files.is_empty() {
             return Ok(());
         }
+        enforce_history_dir_cap(self.cwd(), files)?;
         let git_date = to_git_date(iso_date);
         let mut add_args: Vec<&str> = Vec::with_capacity(files.len() + 1);
         add_args.push("add");
@@ -734,21 +747,13 @@ fn read_checkpoint_if_in_repo(cwd: &str, checkpoint_file: &str) -> Option<Vec<u8
     std::fs::read(Path::new(cwd).join(rel)).ok()
 }
 
-/// Convert an ISO date string to git's `@<unix-ts> +0000` form. Pre-epoch
-/// dates clamp to 0; the *real* historical date is preserved in the commit
-/// message body.
-pub fn to_git_date(iso_date: &str) -> String {
-    let ts = parse_iso_to_timestamp(iso_date).unwrap_or(0).max(0);
-    format!("@{ts} +0000")
-}
-
-fn parse_iso_to_timestamp(iso: &str) -> Option<i64> {
-    if let Ok(d) = DateTime::parse_from_rfc3339(iso) {
-        return Some(d.timestamp());
-    }
-    let date = NaiveDate::parse_from_str(iso, "%Y-%m-%d").ok()?;
-    let dt = date.and_hms_opt(0, 0, 0)?.and_utc();
-    Some(dt.timestamp())
+/// Git author and committer date for every history commit.
+///
+/// Git stores this as a unix timestamp, so a date before 1970 cannot be
+/// represented, and this corpus starts in 1861. Every commit uses the unix
+/// epoch. The real date stays in the commit subject and in the act filename.
+pub fn to_git_date(_iso_date: &str) -> String {
+    "@0 +0000".to_string()
 }
 
 #[allow(dead_code)]
@@ -758,6 +763,37 @@ pub fn now_iso_date() -> String {
 
 #[allow(dead_code)]
 fn _path_assert(_p: &Path) {} // keeps `Path` import quiet during scaffolding
+
+/// Refuse a commit that would leave a `by-date` or `by-code` directory wider
+/// than [`HISTORY_DIR_CAP`]. Files are already on disk, so the count includes
+/// the paths about to be committed.
+fn enforce_history_dir_cap(cwd: &str, files: &[&str]) -> Result<()> {
+    let mut seen: Vec<std::path::PathBuf> = Vec::new();
+    for file in files {
+        if !file.starts_with("by-date/") && !file.starts_with("by-code/") {
+            continue;
+        }
+        let parent = Path::new(cwd).join(file).parent().map(Path::to_path_buf);
+        let Some(parent) = parent else { continue };
+        if seen.iter().any(|p| p == &parent) {
+            continue;
+        }
+        seen.push(parent.clone());
+        if !parent.is_dir() {
+            continue;
+        }
+        let n = std::fs::read_dir(&parent)
+            .with_context(|| format!("reading {}", parent.display()))?
+            .count();
+        if n > HISTORY_DIR_CAP {
+            return Err(anyhow!(
+                "history directory {} has {n} entries, above the {HISTORY_DIR_CAP} cap",
+                parent.display()
+            ));
+        }
+    }
+    Ok(())
+}
 
 #[cfg(test)]
 mod tests {
@@ -798,6 +834,18 @@ mod tests {
     }
 
     #[test]
+    fn commit_index_line_stores_basename_of_sharded_path() {
+        let line = commit_index_line(
+            "GU 1 - 2020-01-02 - LEGGE 020G0001",
+            &["by-date/2020/01/legge-1-del-02-01-2020.txt"],
+        );
+        assert_eq!(
+            line,
+            "GU 1 - 2020-01-02 - LEGGE 020G0001\tlegge-1-del-02-01-2020.txt\n"
+        );
+    }
+
+    #[test]
     fn commit_index_line_skips_slug_when_two_act_files() {
         let line = commit_index_line("Modifica: LEGGE 020G0001 @ 2020-05-01", &["a.txt", "b.txt"]);
         assert_eq!(line, "Modifica: LEGGE 020G0001 @ 2020-05-01\n");
@@ -828,11 +876,8 @@ mod tests {
     }
 
     #[test]
-    fn modern_iso_round_trips() {
-        let s = to_git_date("2020-06-15");
-        assert!(s.starts_with('@') && s.ends_with(" +0000"));
-        let ts: i64 = s[1..s.len() - 6].parse().unwrap();
-        assert!(ts > 1_500_000_000);
+    fn modern_dates_use_the_epoch() {
+        assert_eq!(to_git_date("2020-06-15"), "@0 +0000");
     }
 
     fn git(dir: &Path, args: &[&str]) -> std::process::Output {
