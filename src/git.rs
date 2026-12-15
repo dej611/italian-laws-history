@@ -764,13 +764,13 @@ pub fn now_iso_date() -> String {
 #[allow(dead_code)]
 fn _path_assert(_p: &Path) {} // keeps `Path` import quiet during scaffolding
 
-/// Refuse a commit that would leave a `by-date` or `by-code` directory wider
-/// than [`HISTORY_DIR_CAP`]. Files are already on disk, so the count includes
-/// the paths about to be committed.
+/// Refuse a commit that would leave a `by-date` or `expired-by-code` directory
+/// wider than [`HISTORY_DIR_CAP`]. Files are already on disk, so the count
+/// includes the paths about to be committed.
 fn enforce_history_dir_cap(cwd: &str, files: &[&str]) -> Result<()> {
     let mut seen: Vec<std::path::PathBuf> = Vec::new();
     for file in files {
-        if !file.starts_with("by-date/") && !file.starts_with("by-code/") {
+        if !file.starts_with("by-date/") && !file.starts_with("expired-by-code/") {
             continue;
         }
         let parent = Path::new(cwd).join(file).parent().map(Path::to_path_buf);

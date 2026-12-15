@@ -35,11 +35,16 @@ OLD_HISTORY_REFS = (
 )
 
 
+CONSTITUTION_STEM = "costituzione-0-del-00-00-0"
+
+
 def shard_path(basename: str) -> str:
     """Keep in step with `shard_path` in src/api/text.rs."""
     if basename in ROOT_FILES:
         return basename
     stem = basename.split(".", 1)[0]
+    if stem == CONSTITUTION_STEM:
+        return f"by-date/constitution/{basename}"
     del_at = stem.rfind("-del-")
     if del_at != -1:
         bits = stem[del_at + len("-del-") :].split("-")
@@ -55,7 +60,20 @@ def shard_path(basename: str) -> str:
             year, month = bits[2], bits[1]
             return f"by-date/{year}/{month}/{basename}"
     prefix = basename[:2] or "_"
-    return f"by-code/{prefix}/{basename}"
+    if basename.endswith(".decaduto"):
+        return f"expired-by-code/{prefix}/{basename}"
+    return f"by-date/undated/{prefix}/{basename}"
+
+
+def relayout_path(path: str) -> str:
+    """Move an already-sharded path onto the constitution / expired layout."""
+    if not path.startswith("by-code/"):
+        return path
+    rest = path[len("by-code/") :]
+    base = rest.split("/", 1)[-1]
+    if base.split(".", 1)[0] == CONSTITUTION_STEM:
+        return f"by-date/constitution/{base}"
+    return "expired-by-code/" + rest
 
 
 def git_unquote(raw: bytes) -> str:
@@ -251,6 +269,46 @@ def rewrite_epoch_line(line: bytes) -> bytes:
     return kind + b" " + name + b" <" + email + b"> 0 +0000\n"
 
 
+def rewrite_relayout_line(line: bytes) -> bytes:
+    if line.startswith((b"commit ", b"reset ")) and b"refs/heads/" in line:
+        return line.replace(b"refs/heads/", b"refs/layout/", 1)
+    if line.startswith(b"M "):
+        try:
+            mode, dataref, path = line[2:].rstrip(b"\n").split(b" ", 2)
+        except ValueError:
+            return line
+        new_path = git_quote(relayout_path(git_unquote(path)))
+        return b"M " + mode + b" " + dataref + b" " + new_path + b"\n"
+    if line.startswith(b"D "):
+        path = line[2:].rstrip(b"\n")
+        return b"D " + git_quote(relayout_path(git_unquote(path))) + b"\n"
+    if line.startswith((b"C ", b"R ")):
+        raise SystemExit(f"unexpected copy/rename command: {line[:120]!r}")
+    return line
+
+
+def relayout(src, dst) -> None:
+    commits = 0
+    while True:
+        line = src.readline()
+        if not line:
+            break
+        if line.startswith(b"data "):
+            count = int(line.split()[1])
+            payload = src.read(count)
+            if len(payload) != count:
+                raise SystemExit(f"short data block: wanted {count}, got {len(payload)}")
+            dst.write(line)
+            dst.write(payload)
+            continue
+        if line.startswith(b"commit "):
+            commits += 1
+            if commits % 20000 == 0:
+                print(f"relayout {commits} commits", file=sys.stderr)
+        dst.write(rewrite_relayout_line(line))
+    print(f"commits {commits}", file=sys.stderr)
+
+
 def epoch_dates(src, dst) -> None:
     commits = 0
     idents = 0
@@ -396,6 +454,9 @@ def main() -> None:
     parser.add_argument("--oids", type=Path)
     parser.add_argument("--marks", type=Path)
     args = parser.parse_args()
+    if args.command == "relayout":
+        relayout(sys.stdin.buffer, sys.stdout.buffer)
+        return
     if args.command == "epoch-dates":
         epoch_dates(sys.stdin.buffer, sys.stdout.buffer)
         return

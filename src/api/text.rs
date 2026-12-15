@@ -282,11 +282,13 @@ fn pad2(s: &str) -> String {
 pub const HISTORY_DIR_CAP: usize = 5_000;
 
 const HISTORY_ROOT_FILES: &[&str] = &[".gitignore", "commit-index.tsv", "NOTICE"];
+const CONSTITUTION_STEM: &str = "costituzione-0-del-00-00-0";
 
 /// Directory for a history basename. Enactment dates stay in `by-date/YYYY/MM`.
-/// Everything else (`.decaduto` markers, odd names) goes to `by-code/XX`.
-/// Root metadata stays at the root. The basename itself is unchanged, so a
-/// later rewrite of this file by another act stays in the same directory.
+/// The constitution has no real date in its name, so it lives in
+/// `by-date/constitution`. Lapsed-act markers (`.decaduto`) go to
+/// `expired-by-code/XX`. Root metadata stays at the root. The basename itself
+/// is unchanged, so a later rewrite of this file stays in the same directory.
 ///
 /// `scripts/rewrite_history_shards.py` and the OpenNorme builders duplicate
 /// this rule. Keep them in step.
@@ -295,6 +297,9 @@ pub fn shard_path(basename: &str) -> String {
         return basename.to_string();
     }
     let stem = basename.split('.').next().unwrap_or(basename);
+    if stem == CONSTITUTION_STEM {
+        return format!("by-date/constitution/{basename}");
+    }
     if let Some((year, month)) = enactment_year_month(stem) {
         return format!("by-date/{year}/{month}/{basename}");
     }
@@ -304,7 +309,10 @@ pub fn shard_path(basename: &str) -> String {
     } else {
         prefix
     };
-    format!("by-code/{prefix}/{basename}")
+    if basename.ends_with(".decaduto") {
+        return format!("expired-by-code/{prefix}/{basename}");
+    }
+    format!("by-date/undated/{prefix}/{basename}")
 }
 
 /// `...-del-DD-MM-YYYY` at the end of the stem, with a 4-digit year.
@@ -742,10 +750,17 @@ mod tests {
         );
         assert_eq!(
             shard_path("000G0058.decaduto"),
-            "by-code/00/000G0058.decaduto"
+            "expired-by-code/00/000G0058.decaduto"
         );
         assert_eq!(shard_path("commit-index.tsv"), "commit-index.tsv");
-        assert_eq!(shard_path("costituzione-0-del-00-00-0.txt"), "by-code/co/costituzione-0-del-00-00-0.txt");
+        assert_eq!(
+            shard_path("costituzione-0-del-00-00-0.txt"),
+            "by-date/constitution/costituzione-0-del-00-00-0.txt"
+        );
+        assert_eq!(
+            shard_path("costituzione-0-del-00-00-0.txt.modifiedby"),
+            "by-date/constitution/costituzione-0-del-00-00-0.txt.modifiedby"
+        );
     }
 
     #[test]
